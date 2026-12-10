@@ -42,7 +42,11 @@ export async function GET(req: Request) {
     .eq('referred_by', code);
 
   if (error) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    console.error('waitlist referrals count failed', error);
+    return NextResponse.json(
+      { ok: false, error: 'Unable to load referral progress' },
+      { status: 500 },
+    );
   }
 
   const referrals = count ?? 0;

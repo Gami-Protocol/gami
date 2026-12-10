@@ -135,7 +135,8 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
     }
 
     const params = new URLSearchParams({ email });
-    if (data.count != null) params.set('count', String(data.count));
+    const position = data.position ?? data.count;
+    if (position != null) params.set('count', String(position));
     if (data.referralCode) params.set('code', data.referralCode);
     if (data.gamiDnsName) params.set('handle', data.gamiDnsName);
     router.push(`/waitlist/success?${params.toString()}`);
@@ -280,8 +281,7 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
         />
         {referredByFriend ? (
           <p className="mt-2 text-xs text-emerald-400">
-            ✓ Applied from your invite link — your friend earns credit toward their referral
-            tier.
+            ✓ Applied from your invite link.
           </p>
         ) : null}
       </Field>

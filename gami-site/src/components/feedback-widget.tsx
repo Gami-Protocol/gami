@@ -20,26 +20,37 @@ export function FeedbackWidget() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!message.trim()) return;
+    const trimmed = message.trim();
+    if (!trimmed && score == null) return;
+    const submittedMessage = trimmed;
+    const submittedScore = score;
+    const submittedEmail = email.trim();
     setStatus('loading');
-    const res = await fetch('/api/feedback', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: message.trim(),
-        score: score ?? undefined,
-        email: email.trim() || undefined,
-        pagePath: pathname,
-      }),
-    });
-    if (!res.ok) {
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: submittedMessage || undefined,
+          score: submittedScore ?? undefined,
+          email: submittedEmail || undefined,
+          pagePath: pathname,
+        }),
+      });
+      if (!res.ok) {
+        setStatus('error');
+        return;
+      }
+    } catch {
       setStatus('error');
       return;
     }
     setStatus('sent');
-    setMessage('');
-    setScore(null);
-    setEmail('');
+    // Only clear fields the visitor hasn't already changed while this was
+    // in flight, so a fast edit during submission isn't silently dropped.
+    setMessage((cur) => (cur === submittedMessage ? '' : cur));
+    setScore((cur) => (cur === submittedScore ? null : cur));
+    setEmail((cur) => (cur === submittedEmail ? '' : cur));
     setTimeout(() => {
       setOpen(false);
       setStatus('idle');
@@ -76,10 +87,10 @@ export function FeedbackWidget() {
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="What's working, what's not?"
+                placeholder="What's working, what's not? (or just leave a rating)"
                 rows={3}
+                maxLength={2000}
                 className="field w-full resize-none text-sm"
-                required
               />
               <input
                 type="email"
@@ -101,7 +112,7 @@ export function FeedbackWidget() {
                 </button>
                 <button
                   type="submit"
-                  disabled={status === 'loading'}
+                  disabled={status === 'loading' || (!message.trim() && score == null)}
                   className="rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                 >
                   {status === 'loading' ? 'Sending…' : 'Send'}

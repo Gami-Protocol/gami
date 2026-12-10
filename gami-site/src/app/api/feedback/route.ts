@@ -4,12 +4,16 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 
-const feedbackSchema = z.object({
-  message: z.string().trim().min(1).max(2000),
-  score: z.number().int().min(1).max(5).optional(),
-  email: z.string().trim().email().max(254).optional().or(z.literal('')),
-  pagePath: z.string().trim().max(300).optional(),
-});
+const feedbackSchema = z
+  .object({
+    message: z.string().trim().max(2000).optional(),
+    score: z.number().int().min(1).max(5).optional(),
+    email: z.string().trim().email().max(254).optional().or(z.literal('')),
+    pagePath: z.string().trim().max(300).optional(),
+  })
+  .refine((v) => Boolean(v.message?.trim()) || v.score != null, {
+    message: 'Add a note or a rating',
+  });
 
 export async function POST(req: Request) {
   const json = await req.json().catch(() => null);
@@ -28,7 +32,7 @@ export async function POST(req: Request) {
 
   const { message, score, email, pagePath } = parsed.data;
   const { error } = await supabase.from('site_feedback').insert({
-    message,
+    message: message?.trim() || null,
     score: score ?? null,
     email: email || null,
     page_path: pagePath || null,
@@ -37,7 +41,8 @@ export async function POST(req: Request) {
   });
 
   if (error) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+    console.error('site_feedback insert failed', error);
+    return NextResponse.json({ ok: false, error: 'Could not save feedback.' }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });

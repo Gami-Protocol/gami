@@ -1,7 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
+
+const POLL_INTERVAL_MS = 15_000;
+const POLL_MAX_ATTEMPTS = 20; // ~5 minutes, long enough to catch a friend joining right after
 
 const SITE_URL = 'https://gamiprotocol.io';
 const SHARE_COPY =
@@ -20,14 +23,32 @@ export function WaitlistReferralShare({ code, handle }: { code: string; handle?:
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/waitlist/referrals?code=${encodeURIComponent(code)}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (!cancelled && data.ok) setProgress(data);
-      })
-      .catch(() => undefined);
+    let attempts = 0;
+
+    function load() {
+      fetch(`/api/waitlist/referrals?code=${encodeURIComponent(code)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (!cancelled && data.ok) setProgress(data);
+        })
+        .catch(() => undefined);
+    }
+
+    load();
+    // Bounded polling so a friend joining while this page is still open
+    // shows up without a manual refresh, without polling forever.
+    const interval = setInterval(() => {
+      attempts += 1;
+      if (attempts >= POLL_MAX_ATTEMPTS) {
+        clearInterval(interval);
+        return;
+      }
+      load();
+    }, POLL_INTERVAL_MS);
+
     return () => {
       cancelled = true;
+      clearInterval(interval);
     };
   }, [code]);
 
@@ -66,16 +87,18 @@ export function WaitlistReferralShare({ code, handle }: { code: string; handle?:
       </div>
 
       <div className="mt-4 flex flex-wrap gap-3">
-        <a href={tweetHref} target="_blank" rel="noreferrer">
-          <Button type="button" variant="primary" size="sm">
-            Share on X
-          </Button>
-        </a>
-        <a href={linkedinHref} target="_blank" rel="noreferrer">
-          <Button type="button" variant="secondary" size="sm">
-            Share on LinkedIn
-          </Button>
-        </a>
+        <ButtonLink href={tweetHref} target="_blank" rel="noreferrer" variant="primary" size="sm">
+          Share on X
+        </ButtonLink>
+        <ButtonLink
+          href={linkedinHref}
+          target="_blank"
+          rel="noreferrer"
+          variant="secondary"
+          size="sm"
+        >
+          Share on LinkedIn
+        </ButtonLink>
       </div>
 
       {progress ? (
