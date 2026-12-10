@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Syne } from 'next/font/google';
 import { SiteNav } from '@/components/site-nav';
 import { SiteFooter } from '@/components/site-footer';
 import { Providers } from '@/components/providers';
+import { FeedbackWidget } from '@/components/feedback-widget';
 import './globals.css';
 
 const geistSans = Geist({
@@ -84,6 +85,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <SiteNav />
             <main>{children}</main>
             <SiteFooter />
+            <FeedbackWidget />
           </div>
         </Providers>
       </body>
