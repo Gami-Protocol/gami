@@ -24,18 +24,31 @@ export function WaitlistReferralShare({ code, handle }: { code: string; handle?:
   useEffect(() => {
     let cancelled = false;
     let attempts = 0;
-    let requestSeq = 0;
+    let nextSeq = 0;
+    let lastAppliedSeq = -1;
+    let inFlight = false;
 
     function load() {
-      const seq = ++requestSeq;
+      // Never have two requests racing — the simplest way to keep
+      // "issued later" equivalent to "reflects a later DB read".
+      if (inFlight) return;
+      inFlight = true;
+      const seq = nextSeq++;
       fetch(`/api/waitlist/referrals?code=${encodeURIComponent(code)}`)
         .then((res) => res.json())
         .then((data) => {
-          // A slower earlier request can resolve after a later one — only
-          // apply the response to the most recently *issued* request.
-          if (!cancelled && data.ok && seq === requestSeq) setProgress(data);
+          // Apply any response newer than the last one we actually used —
+          // not just the most recently issued request, so a later poll
+          // failing (network error) doesn't strand an earlier success.
+          if (!cancelled && data.ok && seq > lastAppliedSeq) {
+            lastAppliedSeq = seq;
+            setProgress(data);
+          }
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => {
+          inFlight = false;
+        });
     }
 
     load();
