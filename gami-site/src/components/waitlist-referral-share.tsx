@@ -24,12 +24,16 @@ export function WaitlistReferralShare({ code, handle }: { code: string; handle?:
   useEffect(() => {
     let cancelled = false;
     let attempts = 0;
+    let requestSeq = 0;
 
     function load() {
+      const seq = ++requestSeq;
       fetch(`/api/waitlist/referrals?code=${encodeURIComponent(code)}`)
         .then((res) => res.json())
         .then((data) => {
-          if (!cancelled && data.ok) setProgress(data);
+          // A slower earlier request can resolve after a later one — only
+          // apply the response to the most recently *issued* request.
+          if (!cancelled && data.ok && seq === requestSeq) setProgress(data);
         })
         .catch(() => undefined);
     }

@@ -20,20 +20,21 @@ export function FeedbackWidget() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const trimmed = message.trim();
-    if (!trimmed && score == null) return;
-    const submittedMessage = trimmed;
+    if (!message.trim() && score == null) return;
+    // Keep the raw (untrimmed) values for the "did it change?" comparison
+    // below — only the request body itself should be trimmed.
+    const submittedMessage = message;
     const submittedScore = score;
-    const submittedEmail = email.trim();
+    const submittedEmail = email;
     setStatus('loading');
     try {
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: submittedMessage || undefined,
+          message: submittedMessage.trim() || undefined,
           score: submittedScore ?? undefined,
-          email: submittedEmail || undefined,
+          email: submittedEmail.trim() || undefined,
           pagePath: pathname,
         }),
       });

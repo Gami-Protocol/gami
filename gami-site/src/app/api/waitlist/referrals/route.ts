@@ -36,10 +36,14 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: 'Backend not configured' }, { status: 503 });
   }
 
+  // Exclude the code's own owner: an identity with no referrer yet can end
+  // up with referred_by equal to its own referral_code (see the identity
+  // RPC), which would otherwise count as a self-referral.
   const { count, error } = await supabase
     .from('waitlist')
     .select('id', { count: 'exact', head: true })
-    .eq('referred_by', code);
+    .eq('referred_by', code)
+    .neq('referral_code', code);
 
   if (error) {
     console.error('waitlist referrals count failed', error);

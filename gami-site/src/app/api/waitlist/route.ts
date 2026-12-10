@@ -163,11 +163,22 @@ export async function POST(req: Request) {
       // insert) — the invite code a joiner arrives with belongs in
       // `referred_by`. Writing it to `referral_code` instead collides with
       // the referrer's row (unique constraint) and fails the whole signup.
+      //
+      // A returning signup already has an attributed referrer; an upsert on
+      // email must not let a second visit (with no code, or a different
+      // one) clobber that. Keep whichever is already on file.
+      const { data: existing } = await supabase
+        .from('waitlist')
+        .select('referred_by')
+        .eq('email', email)
+        .maybeSingle();
+      const referredBy = existing?.referred_by || data.referralCode || null;
+
       const row = {
         email,
         full_name: data.fullName,
         wallet_address: wallet,
-        referred_by: data.referralCode || null,
+        referred_by: referredBy,
         source: 'gami-site',
         country: data.country || null,
         company: data.company || null,
