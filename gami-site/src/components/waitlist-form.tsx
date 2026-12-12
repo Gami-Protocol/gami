@@ -42,6 +42,17 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
   const [role, setRole] = useState<(typeof ROLES)[number]['id']>('community');
   const [interests, setInterests] = useState<string[]>(['Wallet Beta']);
   const [referralCode, setReferralCode] = useState('');
+  const [referredByFriend, setReferredByFriend] = useState(false);
+
+  // A shared referral link looks like /waitlist?ref=CODE — pick it up once
+  // so the sender's code rides along without the joiner typing anything.
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref) {
+      setReferralCode(ref);
+      setReferredByFriend(true);
+    }
+  }, []);
   const [gamiHandle, setGamiHandle] = useState('');
   const [handleState, setHandleState] = useState<HandleState>('idle');
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -123,7 +134,12 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
       return;
     }
 
-    router.push(`/waitlist/success?email=${encodeURIComponent(email)}`);
+    const params = new URLSearchParams({ email });
+    const position = data.position ?? data.count;
+    if (position != null) params.set('count', String(position));
+    if (data.referralCode) params.set('code', data.referralCode);
+    if (data.gamiDnsName) params.set('handle', data.gamiDnsName);
+    router.push(`/waitlist/success?${params.toString()}`);
   }
 
   return (
@@ -256,10 +272,18 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
       <Field label="Referral code">
         <input
           value={referralCode}
-          onChange={(e) => setReferralCode(e.target.value)}
+          onChange={(e) => {
+            setReferralCode(e.target.value);
+            setReferredByFriend(false);
+          }}
           className="field"
           placeholder="Optional"
         />
+        {referredByFriend ? (
+          <p className="mt-2 text-xs text-emerald-400">
+            ✓ Applied from your invite link.
+          </p>
+        ) : null}
       </Field>
 
       {error ? (

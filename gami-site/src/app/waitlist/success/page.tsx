@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/button';
+import { WaitlistReferralShare } from '@/components/waitlist-referral-share';
 
 export const metadata: Metadata = {
   title: 'You are now part of Gami',
@@ -10,10 +11,12 @@ export const metadata: Metadata = {
 export default async function WaitlistSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string; count?: string; code?: string; handle?: string }>;
 }) {
   const params = await searchParams;
   const email = params.email;
+  const count = params.count ? Number(params.count) : null;
+  const referralCode = params.code;
 
   return (
     <div className="mx-auto flex min-h-[80vh] max-w-2xl flex-col justify-center px-5 py-28 md:px-8">
@@ -24,11 +27,19 @@ export default async function WaitlistSuccessPage({
         You are now part of Gami.
       </h1>
       <p className="mt-4 text-zinc-400">
-        {email
-          ? `We saved ${email} to the waitlist database.`
-          : 'Your waitlist spot is confirmed.'}{' '}
-        Next: download the wallet or explore the developer docs.
+        {email ? `We saved ${email} to the waitlist.` : 'Your waitlist spot is confirmed.'}{' '}
+        {count ? (
+          <>
+            You&apos;re developer{' '}
+            <span className="font-semibold text-white">#{count.toLocaleString()}</span>.
+          </>
+        ) : null}
       </p>
+
+      {referralCode ? (
+        <WaitlistReferralShare code={referralCode} handle={params.handle} />
+      ) : null}
+
       <div className="mt-10 flex flex-wrap gap-3">
         <ButtonLink href="/wallet" size="lg">
           Download Wallet

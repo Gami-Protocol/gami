@@ -159,11 +159,26 @@ export async function POST(req: Request) {
         );
       }
     } else {
+      // `referral_code` is this row's OWN code (unique, DB-generated on
+      // insert) — the invite code a joiner arrives with belongs in
+      // `referred_by`. Writing it to `referral_code` instead collides with
+      // the referrer's row (unique constraint) and fails the whole signup.
+      //
+      // A returning signup already has an attributed referrer; an upsert on
+      // email must not let a second visit (with no code, or a different
+      // one) clobber that. Keep whichever is already on file.
+      const { data: existing } = await supabase
+        .from('waitlist')
+        .select('referred_by')
+        .eq('email', email)
+        .maybeSingle();
+      const referredBy = existing?.referred_by || data.referralCode || null;
+
       const row = {
         email,
         full_name: data.fullName,
         wallet_address: wallet,
-        referral_code: data.referralCode || null,
+        referred_by: referredBy,
         source: 'gami-site',
         country: data.country || null,
         company: data.company || null,
@@ -173,30 +188,55 @@ export async function POST(req: Request) {
         updated_at: new Date().toISOString(),
       };
 
-      const { error: upsertError } = await supabase.from('waitlist').upsert(row, {
-        onConflict: 'email',
-      });
+      const { data: upserted, error: upsertError } = await supabase
+        .from('waitlist')
+        .upsert(row, { onConflict: 'email' })
+        .select('referral_code')
+        .maybeSingle();
+      let fallbackReferralCode = upserted?.referral_code ?? null;
 
       if (upsertError) {
         // Older schemas may not have the new columns yet — retry with core fields.
-        const { error: fallbackError } = await supabase.from('waitlist').upsert(
-          {
-            email: row.email,
-            full_name: row.full_name,
-            wallet_address: row.wallet_address,
-            referral_code: row.referral_code,
-            source: row.source,
-            status: row.status,
-          },
-          { onConflict: 'email' },
-        );
+        const { data: fallbackRow, error: fallbackError } = await supabase
+          .from('waitlist')
+          .upsert(
+            {
+              email: row.email,
+              full_name: row.full_name,
+              wallet_address: row.wallet_address,
+              referred_by: row.referred_by,
+              source: row.source,
+              status: row.status,
+            },
+            { onConflict: 'email' },
+          )
+          .select('referral_code')
+          .maybeSingle();
         if (fallbackError) {
           return NextResponse.json({ ok: false, error: fallbackError.message }, { status: 500 });
         }
+        fallbackReferralCode = fallbackRow?.referral_code ?? null;
       }
+
+      identity = { referral_code: fallbackReferralCode };
     }
 
     const { count } = await supabase.from('waitlist').select('id', { count: 'exact', head: true });
+
+    // A stable developer-number for this signup: how many rows exist at or
+    // before this one's created_at. Unlike the live total, it doesn't drift
+    // upward every time someone else joins after.
+    const { data: thisRow } = await supabase
+      .from('waitlist')
+      .select('created_at')
+      .eq('email', email)
+      .maybeSingle();
+    const { count: position } = thisRow?.created_at
+      ? await supabase
+          .from('waitlist')
+          .select('id', { count: 'exact', head: true })
+          .lte('created_at', thisRow.created_at)
+      : { count: null };
 
     // Never re-welcome a returning signup. When the RPC is unavailable we have
     // no `created` flag, so fall back to emailing (previous behavior).
@@ -209,6 +249,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       count: count ?? null,
+      position: position ?? count ?? null,
       email,
       created: identity?.created ?? null,
       referralCode: identity?.referral_code ?? null,
