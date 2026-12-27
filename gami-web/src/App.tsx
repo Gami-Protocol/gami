@@ -20,7 +20,9 @@ import { LegalLayout } from '@/pages/legal/LegalLayout';
 import { PrivacyPage } from '@/pages/legal/PrivacyPage';
 import { TermsPage } from '@/pages/legal/TermsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { NovaChatPage } from '@/pages/NovaChatPage';
 import { PartnersPage } from '@/pages/PartnersPage';
+import { QuestsPage } from '@/pages/QuestsPage';
 import { SettlementPage } from '@/pages/SettlementPage';
 import { StatusPage } from '@/pages/StatusPage';
 import { WaitlistLivePage } from '@/pages/WaitlistLivePage';
@@ -69,6 +71,8 @@ function AppShell() {
           <Route path="/callback" element={<AuthCallbackPage />} />
           <Route path="/wallet" element={<WalletPage />} />
           <Route path="/wallet/guide" element={<WalletGuidePage />} />
+          <Route path="/quests" element={<QuestsPage />} />
+          <Route path="/nova" element={<NovaChatPage />} />
           <Route path="/legal" element={<LegalLayout />}>
             <Route path="terms" element={<TermsPage />} />
             <Route path="privacy" element={<PrivacyPage />} />

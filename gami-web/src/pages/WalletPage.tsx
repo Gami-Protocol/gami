@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 
+import { InstallPrompt } from '@/components/InstallPrompt';
 import { GamiLogo } from '@/components/gami/GamiLogo';
 import { env } from '@/lib/env';
 
@@ -124,17 +125,17 @@ export function WalletPage() {
         >
           Wallet guide · set up in two minutes
         </Link>
+        <Link
+          to="/quests"
+          className="block border-2 border-primary/50 py-3 font-display font-bold uppercase text-gami-accent hover:border-primary"
+        >
+          Quest preview
+        </Link>
         <a
           href={TESTFLIGHT_URL}
           className="block border-2 border-white/20 py-3 font-display font-bold uppercase hover:border-primary"
         >
-          TestFlight (iOS)
-        </a>
-        <a
-          href={PLAY_STORE_URL}
-          className="block border-2 border-white/20 py-3 font-display font-bold uppercase hover:border-primary"
-        >
-          Google Play (Android)
+          TestFlight (iOS beta)
         </a>
         <a
           href={webAppUrl}
@@ -142,6 +143,23 @@ export function WalletPage() {
         >
           Try Web Preview
         </a>
+      </div>
+
+      <div className="mt-10 border-2 border-dashed border-gray-500 p-5 text-left">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-sm font-bold uppercase text-gray-300">
+            Native mobile wallet app
+          </h2>
+          <span className="inline-flex items-center gap-1.5 border-2 border-dashed border-gray-500 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-gray-400">
+            Coming soon
+          </span>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-gray-400">
+          A dedicated iOS/Android app (beyond the current TestFlight beta) is on the roadmap —
+          including on Google Play. In the meantime, add this web app to your home screen; it
+          opens full-screen like a native app and carries the same wallet, quests and NOVA.
+        </p>
+        <InstallPrompt className="mt-4" />
       </div>
     </div>
   );
