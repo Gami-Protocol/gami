@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { href: '/foundation', label: 'Foundation' },
   { href: '/app', label: 'Product' },
   { href: '/wallet', label: 'Wallet' },
+  { href: '/quests', label: 'Quests' },
   { href: '/developers/docs', label: 'Developers' },
   { href: '/settlement', label: 'Settlement' },
   { href: '/about', label: 'About' },

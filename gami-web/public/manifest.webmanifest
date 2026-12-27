@@ -1,0 +1,25 @@
+{
+  "name": "Gami Protocol",
+  "short_name": "Gami",
+  "description": "Gami Wallet, quests and NOVA — add XP, quests and stablecoin-settled rewards to any app, Base-native, no seed phrase.",
+  "start_url": "/wallet?src=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0E0E12",
+  "theme_color": "#0E0E12",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/brand/gami-logo-universal.png",
+      "sizes": "640x640",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/gami-logo-universal.png",
+      "sizes": "640x640",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

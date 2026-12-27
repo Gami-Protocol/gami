@@ -12,3 +12,12 @@ createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+// Registering a service worker is one of the browser criteria for "Add to
+// Home Screen" (alongside the manifest linked in index.html). Safe to skip
+// silently where unsupported (older Safari, some in-app browsers).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  });
+}

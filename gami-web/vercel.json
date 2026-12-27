@@ -27,7 +27,7 @@
       ]
     },
     {
-      "source": "/(robots.txt|sitemap.xml|llms.txt|llms-full.txt|og-image.png|favicon.png|favicon.svg)",
+      "source": "/(robots.txt|sitemap.xml|llms.txt|llms-full.txt|og-image.png|favicon.png|favicon.svg|manifest.webmanifest|sw.js|sw-manifest.json)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -38,7 +38,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt).*)",
+      "source": "/((?!robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|manifest\\.webmanifest|sw\\.js|sw-manifest\\.json).*)",
       "destination": "/index.html"
     }
   ]
