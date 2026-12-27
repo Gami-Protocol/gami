@@ -5,9 +5,45 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
 
+/**
+ * `beforeinstallprompt` can fire on any route, long before a user lands on
+ * one that renders <InstallPrompt />, and a same-document navigation between
+ * routes unmounts/remounts the component without the browser redispatching
+ * the event. A listener scoped to the component's own effect would only see
+ * the event if it happened to already be mounted at that exact moment, and
+ * would lose a captured event on every route change in between. So this is
+ * tracked at module (app-lifetime) scope instead, once, and every mounted
+ * instance of the component subscribes to the same state.
+ */
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
+let installed = typeof window !== 'undefined' && isStandalone();
+const listeners = new Set<() => void>();
+
+function notify() {
+  for (const listener of listeners) listener();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event as BeforeInstallPromptEvent;
+    notify();
+  });
+  window.addEventListener('appinstalled', () => {
+    installed = true;
+    deferredPrompt = null;
+    notify();
+  });
+}
+
 function isIos(): boolean {
   if (typeof navigator === 'undefined') return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) return true;
+  // iPadOS Safari in its default "desktop site" mode sends a plain Macintosh
+  // user agent with no iPad token. An actual Mac reports maxTouchPoints 0;
+  // an iPad in that mode still reports a touch-capable screen, so this tells
+  // the two apart without a UA token to match on.
+  return /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 }
 
 function isStandalone(): boolean {
@@ -19,6 +55,18 @@ function isStandalone(): boolean {
   );
 }
 
+function useInstallState() {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const listener = () => setTick((t) => t + 1);
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  }, []);
+  return { deferredPrompt, installed };
+}
+
 /**
  * "Add to Home Screen" for the web app. Chrome/Edge/Android fire
  * `beforeinstallprompt` and we can trigger the native install sheet directly.
@@ -26,28 +74,10 @@ function isStandalone(): boolean {
  * so we show the manual Share → Add to Home Screen steps instead.
  */
 export function InstallPrompt({ className = '' }: { className?: string }) {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(() => isStandalone());
+  const state = useInstallState();
   const [showIosSteps, setShowIosSteps] = useState(false);
 
-  useEffect(() => {
-    function onBeforeInstall(event: Event) {
-      event.preventDefault();
-      setDeferredPrompt(event as BeforeInstallPromptEvent);
-    }
-    function onInstalled() {
-      setInstalled(true);
-      setDeferredPrompt(null);
-    }
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
-
-  if (installed) {
+  if (state.installed) {
     return (
       <div
         className={`flex items-center gap-2 border-2 border-green-400 bg-green-400/10 px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-widest text-green-300 ${className}`}
@@ -58,15 +88,18 @@ export function InstallPrompt({ className = '' }: { className?: string }) {
     );
   }
 
-  if (deferredPrompt) {
+  if (state.deferredPrompt) {
     return (
       <button
         type="button"
         onClick={async () => {
-          await deferredPrompt.prompt();
-          const choice = await deferredPrompt.userChoice;
-          if (choice.outcome === 'accepted') setInstalled(true);
-          setDeferredPrompt(null);
+          const prompt = deferredPrompt;
+          if (!prompt) return;
+          await prompt.prompt();
+          const choice = await prompt.userChoice;
+          if (choice.outcome === 'accepted') installed = true;
+          deferredPrompt = null;
+          notify();
         }}
         className={`gami-gradient sticker-shadow flex w-full items-center justify-center gap-2 border-2 border-black py-3 font-display font-bold uppercase tracking-wide transition-transform hover:-translate-y-0.5 ${className}`}
       >

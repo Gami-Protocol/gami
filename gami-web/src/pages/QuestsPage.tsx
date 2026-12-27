@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useAccount } from 'wagmi';
 
@@ -6,9 +6,13 @@ import { ConnectWallet } from '@/components/ConnectWallet';
 import { InstallPrompt } from '@/components/InstallPrompt';
 import { GamiFooter } from '@/components/gami/GamiFooter';
 import { StateBadge } from '@/components/gami/StateBadge';
-import { checkInToday, hasCheckedInToday, markReferralShared, useQuestStore } from '@/lib/quests';
-
-const REFERRAL_BASE_URL = 'https://gamiprotocol.io/waitlist';
+import {
+  checkInToday,
+  currentStreak,
+  hasCheckedInToday,
+  markReferralShared,
+  useQuestStore,
+} from '@/lib/quests';
 
 function QuestCard({
   title,
@@ -19,7 +23,7 @@ function QuestCard({
   title: string;
   xp: number;
   done: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <div
@@ -47,7 +51,6 @@ function QuestCard({
 export function QuestsPage() {
   const store = useQuestStore();
   const { isConnected } = useAccount();
-  const [copied, setCopied] = useState(false);
   const checkedInToday = hasCheckedInToday(store);
 
   return (
@@ -68,7 +71,7 @@ export function QuestsPage() {
 
         <div className="mt-6 flex items-center gap-4 border-2 border-primary/40 bg-primary/5 px-5 py-4">
           <span className="font-display text-3xl font-black text-gami-accent">
-            {store.checkinStreak}
+            {currentStreak(store)}
           </span>
           <div>
             <p className="font-display text-sm font-bold uppercase text-white">Day streak</p>
@@ -97,25 +100,18 @@ export function QuestsPage() {
           </QuestCard>
 
           <QuestCard title="Share your referral link" xp={15} done={store.referralShared}>
-            <p>Invite someone to the waitlist. Every signup through your link moves you up the leaderboard.</p>
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(REFERRAL_BASE_URL);
-                } catch {
-                  // Clipboard can be unavailable (permissions, insecure context); the
-                  // link is still visible below for a manual copy.
-                }
-                markReferralShared();
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-              }}
-              className="block border-2 border-primary/50 px-5 py-2.5 font-display text-sm font-bold uppercase text-gami-accent hover:border-primary"
+            <p>
+              Join the waitlist to get your own referral code — every signup through your link
+              moves you up the leaderboard. (This card can't hand you a working link on its own:
+              a link without your code can't credit you.)
+            </p>
+            <Link
+              to="/waitlist"
+              onClick={() => markReferralShared()}
+              className="block w-fit border-2 border-primary/50 px-5 py-2.5 font-display text-sm font-bold uppercase text-gami-accent hover:border-primary"
             >
-              {copied ? 'Copied!' : 'Copy referral link'}
-            </button>
-            <p className="font-mono text-[11px] text-gray-500">{REFERRAL_BASE_URL}</p>
+              Get my referral link
+            </Link>
           </QuestCard>
 
           <QuestCard title="Talk to NOVA" xp={10} done={store.novaChatted}>

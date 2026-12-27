@@ -62,6 +62,36 @@ function buildStamp(): Plugin {
   };
 }
 
+/**
+ * Write dist/sw-manifest.json: the build-specific list of JS/CSS the app
+ * shell needs to boot, plus a version tag. public/sw.js fetches this at
+ * install/activate time so its precache (and cache name, so an old
+ * deployment's cache gets swept) tracks each build's actual hashed
+ * filenames instead of a hardcoded list that would go stale the moment any
+ * bundle filename changes.
+ */
+function swManifest(): Plugin {
+  return {
+    name: 'gami-sw-manifest',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const urls = ['/', '/favicon.svg'];
+      for (const fileName of Object.keys(bundle)) {
+        if (fileName.endsWith('.js') || fileName.endsWith('.css')) {
+          urls.push(`/${fileName}`);
+        }
+      }
+      const version =
+        process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || String(Date.now());
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw-manifest.json',
+        source: `${JSON.stringify({ version, urls }, null, 2)}\n`,
+      });
+    },
+  };
+}
+
 function googleSiteVerification(): Plugin {
   return {
     name: 'gami-google-site-verification',
@@ -96,7 +126,7 @@ function googleSiteVerification(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), googleSiteVerification(), buildStamp()],
+  plugins: [react(), googleSiteVerification(), buildStamp(), swManifest()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
