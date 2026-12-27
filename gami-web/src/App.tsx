@@ -21,6 +21,7 @@ import { PrivacyPage } from '@/pages/legal/PrivacyPage';
 import { TermsPage } from '@/pages/legal/TermsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { NovaChatPage } from '@/pages/NovaChatPage';
+import { RaisePage } from '@/pages/RaisePage';
 import { PartnersPage } from '@/pages/PartnersPage';
 import { QuestsPage } from '@/pages/QuestsPage';
 import { SettlementPage } from '@/pages/SettlementPage';
@@ -62,6 +63,7 @@ function AppShell() {
           <Route path="/settlement" element={<SettlementPage />} />
           <Route path="/base" element={<BasePage />} />
           <Route path="/status" element={<StatusPage />} />
+          <Route path="/raise" element={<RaisePage />} />
           <Route path="/waitlist" element={<WaitlistPage />} />
           <Route path="/waitlist/live" element={<WaitlistLivePage />} />
           <Route path="/admin" element={<AdminPage />} />
