@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import { Card, CardSwap } from '@/components/gami/CardSwap';
 import { DiscoveryFaq } from '@/components/gami/DiscoveryFaq';
 import { GamiFooter } from '@/components/gami/GamiFooter';
 import { GamiLogo } from '@/components/gami/GamiLogo';
@@ -47,6 +48,34 @@ const WHY_BASE = [
     body: 'Apps built on Base reach an audience already holding a wallet, which removes the hardest step in the funnel.',
   },
 ];
+
+/** Product surfaces cycled in the homepage CardSwap. */
+const PRODUCT_CARDS = [
+  {
+    title: 'Quests',
+    body: 'Daily check-ins, referrals and wallet milestones — the loop that turns an action into XP.',
+    href: '/quests',
+    cta: 'Preview quests →',
+  },
+  {
+    title: 'Gami Wallet',
+    body: 'A Base smart wallet from an email or passkey. No seed phrase, no extension.',
+    href: '/wallet',
+    cta: 'See the wallet →',
+  },
+  {
+    title: 'NOVA',
+    body: 'A read-and-simulate assistant over protocol state. Explains a quest; never moves funds.',
+    href: '/agents',
+    cta: 'Meet NOVA →',
+  },
+  {
+    title: 'Settlement',
+    body: 'Rewards settle in USDC and EURC on Base, sponsored so the user never holds gas.',
+    href: '/settlement',
+    cta: 'How it settles →',
+  },
+] as const;
 
 /** Shipped vs roadmap must read differently at a glance. */
 const NETWORKS = [
@@ -200,6 +229,52 @@ export function HomePage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* Product tour: clipped because the outgoing card drops 500px. */}
+      <section className="overflow-hidden py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
+          <div>
+            <p className="mb-4 font-mono text-xs uppercase tracking-widest text-gami-accent">
+              What you get
+            </p>
+            <h2 className="mb-6 font-display text-5xl font-bold uppercase italic leading-tight">
+              One protocol, four moving parts
+            </h2>
+            <p className="max-w-xl text-lg leading-relaxed text-gray-400">
+              Quests drive the behaviour, the Wallet holds the identity and the rewards, NOVA
+              explains what happened, and Base settles it — all without an app operator
+              standing up any of it themselves.
+            </p>
+          </div>
+
+          <div className="flex justify-center pt-12 lg:pt-0">
+            <CardSwap
+              width="min(360px, calc(100vw - 104px))"
+              height={280}
+              cardDistance={16}
+              verticalDistance={28}
+              delay={4500}
+              pauseOnHover
+              labels={PRODUCT_CARDS.map((card) => card.title)}
+            >
+              {PRODUCT_CARDS.map((card) => (
+                <Card key={card.title} className="p-6 sm:p-8">
+                  <h3 className="mb-3 font-display text-2xl font-bold uppercase text-white">
+                    {card.title}
+                  </h3>
+                  <p className="mb-6 text-sm leading-relaxed text-gray-400">{card.body}</p>
+                  <Link
+                    to={card.href}
+                    className="font-mono text-xs font-bold uppercase tracking-widest text-gami-accent hover:text-white"
+                  >
+                    {card.cta}
+                  </Link>
+                </Card>
+              ))}
+            </CardSwap>
+          </div>
         </div>
       </section>
 
