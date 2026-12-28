@@ -7,7 +7,7 @@
  * lives under `gami.*`/`primary` and its surfaces use the `neo-border` /
  * `shadow-brutal*` treatment (see tailwind.config.cjs, index.css). `Card`
  * below is restyled to match that instead of pulling in a second design
- * language. Animation logic (GSAP timeline, slot math) is unchanged.
+ * language.
  */
 import React, {
   Children,
@@ -20,6 +20,7 @@ import React, {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import gsap from 'gsap';
 
@@ -33,6 +34,8 @@ export interface CardSwapProps {
   onCardClick?: (idx: number) => void;
   skewAmount?: number;
   easing?: 'linear' | 'elastic';
+  /** Accessible name for each card, used by the selector buttons. */
+  labels: readonly string[];
   children: ReactNode;
 }
 
@@ -89,6 +92,7 @@ export const CardSwap: React.FC<CardSwapProps> = ({
   onCardClick,
   skewAmount = 6,
   easing = 'elastic',
+  labels,
   children,
 }) => {
   const config =
@@ -119,14 +123,31 @@ export const CardSwap: React.FC<CardSwapProps> = ({
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const intervalRef = useRef<number>(0);
   const container = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const selectRef = useRef<(idx: number) => void>(() => undefined);
 
   useEffect(() => {
     const total = refs.length;
-    refs.forEach((r, i) => {
-      if (r.current) {
-        placeNow(r.current, makeSlot(i, cardDistance, verticalDistance, total), skewAmount);
-      }
-    });
+    if (order.current.length !== total) {
+      order.current = Array.from({ length: total }, (_, i) => i);
+    }
+
+    const placeAll = () => {
+      order.current.forEach((idx, slot) => {
+        const el = refs[idx].current;
+        if (el) placeNow(el, makeSlot(slot, cardDistance, verticalDistance, total), skewAmount);
+      });
+      setActive(order.current[0] ?? 0);
+    };
+    placeAll();
+
+    selectRef.current = (idx) => {
+      tlRef.current?.kill();
+      tlRef.current = null;
+      const at = order.current.indexOf(idx);
+      order.current = [...order.current.slice(at), ...order.current.slice(0, at)];
+      placeAll();
+    };
 
     const swap = () => {
       if (order.current.length < 2) return;
@@ -136,6 +157,8 @@ export const CardSwap: React.FC<CardSwapProps> = ({
 
       const tl = gsap.timeline();
       tlRef.current = tl;
+      order.current = [...rest, front];
+      setActive(rest[0]);
 
       tl.to(elFront, {
         y: '+=500',
@@ -184,33 +207,55 @@ export const CardSwap: React.FC<CardSwapProps> = ({
         'return',
       );
 
-      tl.call(() => {
-        order.current = [...rest, front];
-      });
     };
 
-    intervalRef.current = window.setInterval(swap, delay);
+    const node = container.current;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let hovered = false;
+    let focused = false;
 
-    if (pauseOnHover && container.current) {
-      const node = container.current;
-      const pause = () => {
+    const sync = () => {
+      clearInterval(intervalRef.current);
+      if (reducedMotion) return;
+      if (hovered || focused) {
         tlRef.current?.pause();
-        clearInterval(intervalRef.current);
-      };
-      const resume = () => {
+      } else {
         tlRef.current?.play();
         intervalRef.current = window.setInterval(swap, delay);
-      };
-      node.addEventListener('mouseenter', pause);
-      node.addEventListener('mouseleave', resume);
-      return () => {
-        node.removeEventListener('mouseenter', pause);
-        node.removeEventListener('mouseleave', resume);
-        clearInterval(intervalRef.current);
-      };
-    }
+      }
+    };
+    const onEnter = () => {
+      hovered = pauseOnHover;
+      sync();
+    };
+    const onLeave = () => {
+      hovered = false;
+      sync();
+    };
+    const onFocusIn = () => {
+      focused = true;
+      sync();
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      focused = Boolean(node?.contains(event.relatedTarget as Node | null));
+      sync();
+    };
 
-    return () => clearInterval(intervalRef.current);
+    node?.addEventListener('mouseenter', onEnter);
+    node?.addEventListener('mouseleave', onLeave);
+    node?.addEventListener('focusin', onFocusIn);
+    node?.addEventListener('focusout', onFocusOut);
+    sync();
+
+    return () => {
+      node?.removeEventListener('mouseenter', onEnter);
+      node?.removeEventListener('mouseleave', onLeave);
+      node?.removeEventListener('focusin', onFocusIn);
+      node?.removeEventListener('focusout', onFocusOut);
+      clearInterval(intervalRef.current);
+      tlRef.current?.kill();
+      tlRef.current = null;
+    };
   }, [cardDistance, verticalDistance, delay, pauseOnHover, skewAmount, easing, refs]);
 
   const rendered = childArr.map((child, i) =>
@@ -218,6 +263,7 @@ export const CardSwap: React.FC<CardSwapProps> = ({
       ? cloneElement(child, {
           key: i,
           ref: refs[i],
+          inert: i !== active,
           style: { width, height, ...(child.props.style ?? {}) },
           onClick: (e: React.MouseEvent<HTMLDivElement>) => {
             child.props.onClick?.(e);
@@ -228,12 +274,31 @@ export const CardSwap: React.FC<CardSwapProps> = ({
   );
 
   return (
-    <div
-      ref={container}
-      className="relative transform-gpu [perspective:1200px]"
-      style={{ width, height }}
-    >
-      <div className="absolute inset-0 [transform-style:preserve-3d]">{rendered}</div>
+    <div ref={container}>
+      <div
+        className="relative transform-gpu [perspective:1200px]"
+        style={{ width, height }}
+      >
+        <div className="absolute inset-0 [transform-style:preserve-3d]">{rendered}</div>
+      </div>
+      <div className="relative z-10 mt-6 flex justify-center">
+        {childArr.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-label={`Show ${labels[i]}`}
+            aria-pressed={i === active}
+            onClick={() => selectRef.current(i)}
+            className="group flex h-11 w-11 items-center justify-center"
+          >
+            <span
+              className={`h-3 w-3 border-2 border-white ${
+                i === active ? 'bg-gami-accent' : 'bg-transparent group-hover:bg-white/40'
+              }`}
+            />
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

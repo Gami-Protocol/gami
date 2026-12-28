@@ -232,9 +232,9 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Product tour */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
+      {/* Product tour: clipped because the outgoing card drops 500px. */}
+      <section className="overflow-hidden py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
           <div>
             <p className="mb-4 font-mono text-xs uppercase tracking-widest text-gami-accent">
               What you get
@@ -249,10 +249,18 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="flex justify-center py-12 lg:justify-end lg:py-0">
-            <CardSwap width={360} height={260} cardDistance={50} verticalDistance={50} delay={4500} pauseOnHover>
+          <div className="flex justify-center pt-12 lg:pt-0">
+            <CardSwap
+              width="min(360px, calc(100vw - 104px))"
+              height={280}
+              cardDistance={16}
+              verticalDistance={28}
+              delay={4500}
+              pauseOnHover
+              labels={PRODUCT_CARDS.map((card) => card.title)}
+            >
               {PRODUCT_CARDS.map((card) => (
-                <Card key={card.title} className="p-8">
+                <Card key={card.title} className="p-6 sm:p-8">
                   <h3 className="mb-3 font-display text-2xl font-bold uppercase text-white">
                     {card.title}
                   </h3>
