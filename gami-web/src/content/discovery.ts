@@ -3,7 +3,7 @@
 export const BRAND = {
   name: 'Gami Protocol',
   legalName: 'Gami Protocol',
-  url: 'https://gamiprotocol.io/',
+  url: 'https://app.gamiprotocol.io/',
   email: 'hello@gamiprotocol.io',
   description:
     'Gami Protocol is onchain loyalty infrastructure. One SDK turns user behaviour into XP, quests and stablecoin-settled rewards on Base.',
@@ -55,7 +55,7 @@ export const SITE_FAQS: FaqItem[] = [
   {
     question: 'How do I join the Gami developer waitlist?',
     answer:
-      'Join at https://gamiprotocol.io/waitlist for early access to the Gami SDK, a test environment on Base, and integration support. It is a product waitlist for developers, not an offer or a sale.',
+      'Join at https://app.gamiprotocol.io/waitlist for early access to the Gami SDK, a test environment on Base, and integration support. It is a product waitlist for developers, not an offer or a sale.',
   },
 ];
 
@@ -110,7 +110,7 @@ export function buildBreadcrumbJsonLd(pathname: string, title: string) {
       '@type': 'ListItem',
       position: 2,
       name: title.replace(/\s+[—|-].*$/, '').trim() || title,
-      item: `https://gamiprotocol.io${pathname}`,
+      item: `https://app.gamiprotocol.io${pathname}`,
     });
   }
 
@@ -128,8 +128,8 @@ export function buildOrganizationJsonLd() {
     '@id': 'https://gamiprotocol.io/#organization',
     name: BRAND.name,
     legalName: BRAND.legalName,
-    url: BRAND.url,
-    logo: 'https://gamiprotocol.io/brand/gami-logo-universal.png',
+    url: 'https://gamiprotocol.io/',
+    logo: 'https://app.gamiprotocol.io/brand/gami-logo-universal.png',
     description: BRAND.description,
     email: BRAND.email,
     sameAs: [...BRAND.sameAs],

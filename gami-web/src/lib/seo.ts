@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://gamiprotocol.io';
+export const SITE_URL = 'https://app.gamiprotocol.io';
 export const SITE_NAME = 'Gami Protocol';
 export const DEFAULT_TITLE = 'Gami Protocol — Onchain Loyalty Infrastructure';
 export const DEFAULT_DESCRIPTION =

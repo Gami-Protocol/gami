@@ -1,4 +1,4 @@
-# https://gamiprotocol.io/robots.txt
+# https://app.gamiprotocol.io/robots.txt
 # Google + AI crawlers welcome on public marketing pages.
 
 User-agent: *
@@ -19,6 +19,7 @@ Disallow: /sale/
 Disallow: /tokenomics
 Disallow: /whitepaper
 Disallow: /legal/risk
+Disallow: /raise
 
 # Google
 # Googlebot is deliberately NOT disallowed on the withdrawn routes below.
@@ -31,6 +32,7 @@ Allow: /sale
 Allow: /tokenomics
 Allow: /whitepaper
 Allow: /legal/risk
+Allow: /raise
 Allow: /
 
 User-agent: Google-Extended
@@ -59,6 +61,6 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://gamiprotocol.io/sitemap.xml
+Sitemap: https://app.gamiprotocol.io/sitemap.xml
 # AI discovery
-# https://gamiprotocol.io/llms.txt
+# https://app.gamiprotocol.io/llms.txt
