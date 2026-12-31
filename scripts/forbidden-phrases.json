@@ -64,7 +64,7 @@
   ],
   "withdrawnRoutes": {
     "$comment": "Must return 410 Gone, appear in no sitemap, and be linked from nothing. Restoring any of these requires written legal clearance.",
-    "routes": ["/sale", "/tokenomics", "/whitepaper", "/legal/risk", "/claim", "/sale/contribute", "/sale/kyc"]
+    "routes": ["/sale", "/tokenomics", "/whitepaper", "/legal/risk", "/claim", "/sale/contribute", "/sale/kyc", "/raise"]
   },
   "maxMetaValueLength": 200
 }

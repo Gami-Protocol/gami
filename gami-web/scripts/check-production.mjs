@@ -26,7 +26,7 @@
  * --wait elapses so it can be used straight after a merge, while the platform
  * is still building. Without it the commit is reported and not enforced.
  *
- * Environment: GAMI_SITE_URL overrides the origin (default https://gamiprotocol.io).
+ * Environment: GAMI_SITE_URL overrides the origin (default https://app.gamiprotocol.io).
  */
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -43,7 +43,7 @@ const WITHDRAWN = config.withdrawnRoutes.routes;
 const MAX_META = config.maxMetaValueLength;
 const MAX_VERIFICATION_TOKEN_LENGTH = 100;
 
-const ORIGIN = (process.env.GAMI_SITE_URL || 'https://gamiprotocol.io').replace(/\/$/, '');
+const ORIGIN = (process.env.GAMI_SITE_URL || 'https://app.gamiprotocol.io').replace(/\/$/, '');
 
 const args = process.argv.slice(2);
 const argValue = (name) =>

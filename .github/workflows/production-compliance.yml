@@ -75,4 +75,4 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Rendered-DOM gate against the live site
-        run: node scripts/check-rendered.mjs "${GAMI_SITE_URL:-https://gamiprotocol.io}"
+        run: node scripts/check-rendered.mjs "${GAMI_SITE_URL:-https://app.gamiprotocol.io}"

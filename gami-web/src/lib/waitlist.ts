@@ -51,7 +51,7 @@ function siteOrigin(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
     return window.location.origin;
   }
-  return 'https://gamiprotocol.io';
+  return 'https://app.gamiprotocol.io';
 }
 
 export function referralLinkFor(code: string): string {

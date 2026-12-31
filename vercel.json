@@ -58,14 +58,6 @@
       ]
     }
   ],
-  "redirects": [
-    {
-      "source": "/",
-      "has": [{ "type": "host", "value": "raise.gamiprotocol.io" }],
-      "destination": "/raise",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     {
       "source": "/sale",
@@ -89,6 +81,14 @@
     },
     {
       "source": "/claim",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/raise",
+      "destination": "/api/gone"
+    },
+    {
+      "source": "/raise/(.*)",
       "destination": "/api/gone"
     },
     {

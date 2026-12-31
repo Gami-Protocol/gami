@@ -94,7 +94,7 @@ export function FoundationPage() {
           <p className="foundation-kicker">Participate</p>
           <h2 className="foundation-section-title">Build with the foundation</h2>
           <p className="foundation-section-body">
-            Join the waitlist for a raise-live email alert, or explore the protocol as we keep the structure open
+            Join the developer waitlist for early SDK access, or explore the protocol as we keep the structure open
             and luminous.
           </p>
           <div className="foundation-cta" style={{ marginTop: "1.25rem" }}>
